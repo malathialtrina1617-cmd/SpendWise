@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% set active = 'insights' %}
+
+{% block title %}Insights{% endblock %}
+{% block heading %}Insights{% endblock %}
+{% block subheading %}See how your spending changes over time{% endblock %}
+
+{% block head %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block actions %}
+    <div class="segmented" id="period-control" role="group" aria-label="Time period">
+        <button type="button" data-value="all" aria-pressed="false">All time</button>
+        <button type="button" data-value="month" aria-pressed="true">This month</button>
+        <button type="button" data-value="last30" aria-pressed="false">30 days</button>
+        <button type="button" data-value="year" aria-pressed="false">This year</button>
+    </div>
+{% endblock %}
+
+{% block content %}
+
+    <dl class="ledger ledger--even-4" aria-label="Period figures">
+        <div class="ledger-cell">
+            <dt>Total spent</dt>
+            <dd class="ledger-value" id="stat-total">0,00 kr</dd>
+            <dd class="ledger-note" id="stat-total-note"></dd>
+        </div>
+        <div class="ledger-cell">
+            <dt>Expenses</dt>
+            <dd class="ledger-value" id="stat-count">0</dd>
+            <dd class="ledger-note">Transactions in this period</dd>
+        </div>
+        <div class="ledger-cell">
+            <dt>Average per expense</dt>
+            <dd class="ledger-value" id="stat-average">0,00 kr</dd>
+            <dd class="ledger-note">Total divided by expenses</dd>
+        </div>
+        <div class="ledger-cell">
+            <dt>Daily average</dt>
+            <dd class="ledger-value" id="stat-daily">0,00 kr</dd>
+            <dd class="ledger-note">Spread over each day so far</dd>
+        </div>
+    </dl>
+
+    <section class="panel" aria-labelledby="trend-heading">
+        <div class="panel-head">
+            <div>
+                <h2 id="trend-heading">Monthly trend</h2>
+                <p>Total spending for the last six months</p>
+            </div>
+        </div>
+
+        <div class="trend-box">
+            <canvas id="trend-chart" role="img"
+                    aria-label="Bar chart of total spending for each of the last six months"></canvas>
+        </div>
+        <p class="trend-summary" id="trend-summary"></p>
+    </section>
+
+    <div class="split">
+        <section class="panel" aria-labelledby="category-heading">
+            <div class="panel-head">
+                <div>
+                    <h2 id="category-heading">Spending by category</h2>
+                    <p id="category-sub">See where your money goes</p>
+                </div>
+            </div>
+
+            <div class="chart-layout">
+                <div class="chart-container">
+                    <canvas id="spending-chart" role="img"
+                            aria-label="Doughnut chart showing expenses by category"></canvas>
+                    <div class="chart-center">
+                        <strong id="chart-total">0,00 kr</strong>
+                        <span>Total spending</span>
+                    </div>
+                </div>
+
+                <div class="legend" id="category-chart-legend" aria-live="polite"></div>
+            </div>
+        </section>
+
+        <section class="panel" aria-labelledby="largest-heading">
+            <div class="panel-head">
+                <div>
+                    <h2 id="largest-heading">Largest expenses</h2>
+                    <p id="largest-sub">The five biggest in this period</p>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table class="table-compact">
+                    <thead>
+                        <tr>
+                            <th scope="col">Expense</th>
+                            <th scope="col">Date</th>
+                            <th scope="col" class="num">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody id="largest-list">
+                        <tr><td colspan="3" class="empty-cell">Loading…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='insights.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% set active = 'expenses' %}
+
+{% block title %}Expenses{% endblock %}
+{% block heading %}Expenses{% endblock %}
+{% block subheading %}Search, filter and export everything you’ve recorded{% endblock %}
+
+{% block content %}
+
+    <section class="panel" aria-label="Filters">
+        <form class="filters" id="filters" role="search">
+            <div class="field field-grow">
+                <label for="filter-q">Search</label>
+                <input id="filter-q" type="search" placeholder="Description or category" autocomplete="off">
+            </div>
+
+            <div class="field">
+                <label for="filter-category">Category</label>
+                <select id="filter-category">
+                    <option value="">All categories</option>
+                    {% for name in categories %}
+                    <option value="{{ name }}">{{ name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="filter-start">From</label>
+                <input id="filter-start" type="date">
+            </div>
+
+            <div class="field">
+                <label for="filter-end">To</label>
+                <input id="filter-end" type="date">
+            </div>
+
+            <div class="field">
+                <label for="filter-sort">Sort by</label>
+                <select id="filter-sort">
+                    <option value="date-desc">Newest first</option>
+                    <option value="date-asc">Oldest first</option>
+                    <option value="amount-desc">Highest amount</option>
+                    <option value="amount-asc">Lowest amount</option>
+                </select>
+            </div>
+
+            <button type="button" class="btn btn-secondary" id="filters-clear" disabled>Clear filters</button>
+        </form>
+    </section>
+
+    <section class="panel" aria-label="Expense list">
+        <div class="results-bar">
+            <p id="results-summary" aria-live="polite">Loading expenses…</p>
+            <a class="btn btn-secondary" id="export-link" href="/api/expenses/export.csv">Export CSV</a>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Expense</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Date</th>
+                        <th scope="col" class="num">Amount</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody id="expense-list">
+                    <tr><td colspan="5" class="empty-cell">Loading expenses…</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <nav class="pager" id="pager" aria-label="Pagination" hidden>
+            <p id="pager-status"></p>
+            <div class="pager-buttons">
+                <button type="button" class="btn btn-secondary" id="pager-prev">Previous</button>
+                <button type="button" class="btn btn-secondary" id="pager-next">Next</button>
+            </div>
+        </nav>
+    </section>
+
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='expenses.js') }}"></script>
+{% endblock %}

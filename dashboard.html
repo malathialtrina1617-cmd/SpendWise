@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% set active = 'dashboard' %}
+
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+{% block subheading %}Your spending at a glance{% endblock %}
+
+{% block head %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+
+    <!-- Headline figures -->
+    <section class="overview" aria-label="Spending overview">
+        <dl class="ledger ledger--lead">
+            <div class="ledger-cell ledger-lead">
+                <dt id="monthly-label">Spent this month</dt>
+                <dd class="ledger-value" id="monthly-spending">0,00 kr</dd>
+                <dd class="ledger-note" id="monthly-change">&nbsp;</dd>
+            </div>
+
+            <div class="ledger-cell">
+                <dt>Total spending</dt>
+                <dd class="ledger-value" id="total-spending">0,00 kr</dd>
+                <dd class="ledger-note">Across all recorded expenses</dd>
+            </div>
+
+            <div class="ledger-cell">
+                <dt>Recorded expenses</dt>
+                <dd class="ledger-value" id="expense-count">0</dd>
+                <dd class="ledger-note">Transactions in your tracker</dd>
+            </div>
+
+            <div class="ledger-cell">
+                <dt>Top category this month</dt>
+                <dd class="ledger-value" id="top-category">—</dd>
+                <dd class="ledger-note" id="top-category-note">No spending this month</dd>
+            </div>
+        </dl>
+
+        <div>
+            <div class="monthbar" id="month-bar" role="img" aria-label="This month by category"></div>
+            <ul class="monthbar-key" id="month-bar-key"></ul>
+        </div>
+    </section>
+
+    <div class="split">
+
+        <!-- Category breakdown -->
+        <section class="panel" id="insights" aria-labelledby="category-heading">
+            <div class="panel-head">
+                <div>
+                    <h2 id="category-heading">Spending by category</h2>
+                    <p>See where your money goes</p>
+                </div>
+
+                <div class="segmented" id="period-control" role="group" aria-label="Time period">
+                    <button type="button" data-value="all" aria-pressed="true">All time</button>
+                    <button type="button" data-value="month" aria-pressed="false">This month</button>
+                    <button type="button" data-value="last30" aria-pressed="false">30 days</button>
+                    <button type="button" data-value="year" aria-pressed="false">This year</button>
+                </div>
+            </div>
+
+            <div class="chart-layout">
+                <div class="chart-container">
+                    <canvas id="spending-chart" role="img"
+                            aria-label="Doughnut chart showing expenses by category"></canvas>
+                    <div class="chart-center">
+                        <strong id="chart-total">0,00 kr</strong>
+                        <span>Total spending</span>
+                    </div>
+                </div>
+
+                <div class="legend" id="category-chart-legend" aria-live="polite">
+                    <p class="chart-empty">Your category breakdown will appear here.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Budget watch -->
+        <section class="panel" aria-labelledby="budget-heading">
+            <div class="panel-head">
+                <div>
+                    <h2 id="budget-heading">Budget watch</h2>
+                    <p>Closest to this month’s limit</p>
+                </div>
+                <a class="btn btn-secondary" href="{{ url_for('budgets_page') }}">Manage budgets</a>
+            </div>
+
+            <div class="meter-list" id="budget-watch">
+                <p class="empty-text">Loading budgets…</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- Recent expenses -->
+    <section class="panel" aria-labelledby="recent-heading">
+        <div class="panel-head">
+            <div>
+                <h2 id="recent-heading">Recent expenses</h2>
+                <p>Your latest transactions</p>
+            </div>
+
+            <div class="panel-tools">
+                <button type="button" id="refresh-button" class="btn btn-secondary">Refresh</button>
+                <a class="btn btn-secondary" href="{{ url_for('expenses_page') }}">View all expenses</a>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Expense</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Date</th>
+                        <th scope="col" class="num">Amount</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody id="expense-list">
+                    <tr><td colspan="5" class="empty-cell">Loading expenses…</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#10201a">
+    <meta name="description" content="SpendWise helps you track expenses and understand your spending habits.">
+
+    <title>{% block title %}Dashboard{% endblock %} | SpendWise</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    {% block head %}{% endblock %}
+</head>
+
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="shell">
+
+        <!-- Sidebar: identical on every screen -->
+        <aside class="sidebar">
+            <a href="{{ url_for('dashboard') }}" class="brand" aria-label="SpendWise home">
+                <span class="brand-icon" aria-hidden="true">
+                    <svg viewBox="0 0 48 48" fill="none">
+                        <rect x="5" y="11" width="38" height="29" rx="8" fill="currentColor"/>
+                        <path d="M12 11V8.5C12 6.6 13.6 5 15.5 5H34"
+                              stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                        <path d="M31 20H43V31H31C27.9 31 25.5 28.5 25.5 25.5C25.5 22.5 27.9 20 31 20Z"
+                              fill="#FFFFFF"/>
+                        <circle cx="32" cy="25.5" r="2" fill="#10201a"/>
+                    </svg>
+                </span>
+                <span class="brand-name">Spend<span>Wise</span></span>
+            </a>
+
+            <nav class="nav" aria-label="Main navigation">
+                <a class="nav-link{% if active == 'dashboard' %} is-active{% endif %}"
+                   href="{{ url_for('dashboard') }}"
+                   {% if active == 'dashboard' %}aria-current="page"{% endif %}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="9" rx="1.5"/>
+                        <rect x="14" y="3" width="7" height="5" rx="1.5"/>
+                        <rect x="14" y="12" width="7" height="9" rx="1.5"/>
+                        <rect x="3" y="16" width="7" height="5" rx="1.5"/>
+                    </svg>
+                    <span>Dashboard</span>
+                </a>
+
+                <a class="nav-link{% if active == 'expenses' %} is-active{% endif %}"
+                   href="{{ url_for('expenses_page') }}"
+                   {% if active == 'expenses' %}aria-current="page"{% endif %}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M9 6h12M9 12h12M9 18h12M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>
+                    </svg>
+                    <span>Expenses</span>
+                </a>
+
+                <a class="nav-link{% if active == 'insights' %} is-active{% endif %}"
+                   href="{{ url_for('insights_page') }}"
+                   {% if active == 'insights' %}aria-current="page"{% endif %}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 20v-7M12 20V5M19 20V10M3 20h18"/>
+                    </svg>
+                    <span>Insights</span>
+                </a>
+
+                <a class="nav-link{% if active == 'budgets' %} is-active{% endif %}"
+                   href="{{ url_for('budgets_page') }}"
+                   {% if active == 'budgets' %}aria-current="page"{% endif %}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"/>
+                        <circle cx="12" cy="12" r="4.5"/>
+                        <path d="M12 12h.01"/>
+                    </svg>
+                    <span>Budgets</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-foot">
+                <p>Small steps. Smarter spending.</p>
+                <p>Built with Python, Flask, SQLite and JavaScript.</p>
+            </div>
+        </aside>
+
+        <main class="main" id="main">
+            <div class="content">
+
+                <header class="page-head">
+                    <div>
+                        <h1>{% block heading %}{% endblock %}</h1>
+                        <p class="page-sub" id="page-sub">{% block subheading %}{% endblock %}</p>
+                    </div>
+
+                    <div class="page-actions">
+                        {% block actions %}{% endblock %}
+                        <button type="button" class="btn btn-primary"
+                                data-open-expense aria-keyshortcuts="n"
+                                title="Add expense (N)">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                            Add expense
+                        </button>
+                    </div>
+                </header>
+
+                {% block content %}{% endblock %}
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Add / edit expense: one dialog shared by every screen -->
+    <dialog class="modal" id="expense-dialog" aria-labelledby="expense-dialog-title">
+        <form id="expense-form">
+            <div class="modal-head">
+                <h2 id="expense-dialog-title">Add an expense</h2>
+                <button type="button" class="icon-btn" id="expense-close" aria-label="Close">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <div class="field">
+                    <label for="amount">Amount (₹)</label>
+                    <input id="amount" name="amount" type="number"
+                           min="0.01" max="99999999.99" step="0.01"
+                           inputmode="decimal" placeholder="e.g. 125.50" required>
+                </div>
+
+                <div class="field">
+                    <label for="category">Category</label>
+                    <select id="category" name="category" required></select>
+                </div>
+
+                <div class="field">
+                    <label for="description">Description <span class="optional">(optional)</span></label>
+                    <input id="description" name="description" type="text"
+                           maxlength="255" placeholder="What did you spend on?">
+                </div>
+
+                <div class="field">
+                    <label for="expense-date">Date</label>
+                    <input id="expense-date" name="expense_date" type="date" required>
+                </div>
+
+                <p class="form-error" id="expense-error" role="alert"></p>
+            </div>
+
+            <div class="modal-foot">
+                <button type="button" class="btn btn-secondary" id="expense-cancel">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="expense-submit">Add expense</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Confirmation dialog (used before deleting) -->
+    <dialog class="modal modal-sm" id="confirm-dialog"
+            aria-labelledby="confirm-title" aria-describedby="confirm-message">
+        <form method="dialog">
+            <div class="modal-body">
+                <h2 id="confirm-title"></h2>
+                <p id="confirm-message"></p>
+            </div>
+            <div class="modal-foot">
+                <button value="cancel" class="btn btn-secondary" autofocus>Cancel</button>
+                <button value="confirm" class="btn btn-danger" id="confirm-ok">Confirm</button>
+            </div>
+        </form>
+    </dialog>
+
+    <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+    <script>
+        window.SPENDWISE = { categories: {{ categories|tojson }} };
+    </script>
+    <script src="{{ url_for('static', filename='common.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

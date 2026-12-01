@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% set active = 'budgets' %}
+
+{% block title %}Budgets{% endblock %}
+{% block heading %}Budgets{% endblock %}
+{% block subheading %}Set a monthly limit for each category{% endblock %}
+
+{% block content %}
+
+    <dl class="ledger ledger--even-3" aria-label="Budget totals">
+        <div class="ledger-cell">
+            <dt>Budgeted this month</dt>
+            <dd class="ledger-value" id="budget-total">₹0.00</dd>
+            <dd class="ledger-note" id="budget-total-note">Add a limit below to start</dd>
+        </div>
+        <div class="ledger-cell">
+            <dt>Spent in budgeted categories</dt>
+            <dd class="ledger-value" id="budget-spent">₹0.00</dd>
+            <dd class="ledger-note" id="budget-month">This month</dd>
+        </div>
+        <div class="ledger-cell">
+            <dt id="budget-left-label">Left to spend</dt>
+            <dd class="ledger-value" id="budget-left">₹0.00</dd>
+            <dd class="ledger-note" id="budget-left-note"></dd>
+        </div>
+    </dl>
+
+    <section class="panel" aria-labelledby="limits-heading">
+        <div class="panel-head">
+            <div>
+                <h2 id="limits-heading">Monthly limits</h2>
+                <p>Progress resets on the first day of each month. You’ll see a warning once a category reaches 80%.</p>
+            </div>
+        </div>
+
+        <ul class="budget-list" id="budget-list">
+            <li class="empty-text">Loading budgets…</li>
+        </ul>
+    </section>
+
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='budgets.js') }}"></script>
+{% endblock %}
